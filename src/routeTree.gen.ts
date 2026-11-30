@@ -15,6 +15,7 @@ import { Route as DiagnosticoRouteImport } from './routes/diagnostico'
 import { Route as GuiaRouteImport } from './routes/guia'
 import { Route as OportunidadRouteImport } from './routes/oportunidad'
 import { Route as SolucionesRouteImport } from './routes/soluciones'
+import { Route as InternoCotizadorRouteImport } from './routes/interno.cotizador'
 import { Route as SolucionesIndexRouteImport } from './routes/soluciones.index'
 import { Route as SolucionesSlugRouteImport } from './routes/soluciones.$slug'
 
@@ -48,6 +49,11 @@ const SolucionesRoute = SolucionesRouteImport.update({
   path: '/soluciones',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InternoCotizadorRoute = InternoCotizadorRouteImport.update({
+  id: '/interno/cotizador',
+  path: '/interno/cotizador',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SolucionesIndexRoute = SolucionesIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -66,6 +72,7 @@ export interface FileRoutesByFullPath {
   '/guia': typeof GuiaRoute
   '/oportunidad': typeof OportunidadRoute
   '/soluciones': typeof SolucionesRouteWithChildren
+  '/interno/cotizador': typeof InternoCotizadorRoute
   '/soluciones/$slug': typeof SolucionesSlugRoute
   '/soluciones/': typeof SolucionesIndexRoute
 }
@@ -75,6 +82,7 @@ export interface FileRoutesByTo {
   '/diagnostico': typeof DiagnosticoRoute
   '/guia': typeof GuiaRoute
   '/oportunidad': typeof OportunidadRoute
+  '/interno/cotizador': typeof InternoCotizadorRoute
   '/soluciones/$slug': typeof SolucionesSlugRoute
   '/soluciones': typeof SolucionesIndexRoute
 }
@@ -86,6 +94,7 @@ export interface FileRoutesById {
   '/guia': typeof GuiaRoute
   '/oportunidad': typeof OportunidadRoute
   '/soluciones': typeof SolucionesRouteWithChildren
+  '/interno/cotizador': typeof InternoCotizadorRoute
   '/soluciones/$slug': typeof SolucionesSlugRoute
   '/soluciones/': typeof SolucionesIndexRoute
 }
@@ -98,6 +107,7 @@ export interface FileRouteTypes {
     | '/guia'
     | '/oportunidad'
     | '/soluciones'
+    | '/interno/cotizador'
     | '/soluciones/$slug'
     | '/soluciones/'
   fileRoutesByTo: FileRoutesByTo
@@ -107,6 +117,7 @@ export interface FileRouteTypes {
     | '/diagnostico'
     | '/guia'
     | '/oportunidad'
+    | '/interno/cotizador'
     | '/soluciones/$slug'
     | '/soluciones'
   id:
@@ -117,6 +128,7 @@ export interface FileRouteTypes {
     | '/guia'
     | '/oportunidad'
     | '/soluciones'
+    | '/interno/cotizador'
     | '/soluciones/$slug'
     | '/soluciones/'
   fileRoutesById: FileRoutesById
@@ -128,6 +140,7 @@ export interface RootRouteChildren {
   GuiaRoute: typeof GuiaRoute
   OportunidadRoute: typeof OportunidadRoute
   SolucionesRoute: typeof SolucionesRouteWithChildren
+  InternoCotizadorRoute: typeof InternoCotizadorRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -174,6 +187,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SolucionesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/interno/cotizador': {
+      id: '/interno/cotizador'
+      path: '/interno/cotizador'
+      fullPath: '/interno/cotizador'
+      preLoaderRoute: typeof InternoCotizadorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/soluciones/': {
       id: '/soluciones/'
       path: '/'
@@ -212,6 +232,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuiaRoute: GuiaRoute,
   OportunidadRoute: OportunidadRoute,
   SolucionesRoute: SolucionesRouteWithChildren,
+  InternoCotizadorRoute: InternoCotizadorRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
