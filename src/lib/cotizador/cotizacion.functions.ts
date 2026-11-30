@@ -10,8 +10,9 @@ const MAX_TOTAL_BYTES = 4 * 1024 * 1024; // límite práctico del body de una fu
 
 const documentoSchema = z.object({
   nombre: z.string().min(1).max(200),
-  tipo: z.enum(["texto", "pdf"]),
-  contenido: z.string().min(1), // texto plano, o base64 si tipo = pdf
+  tipo: z.enum(["texto", "pdf", "imagen"]),
+  mime: z.enum(["image/png", "image/jpeg", "image/webp", "image/gif"]).optional(),
+  contenido: z.string().min(1), // texto plano, o base64 si tipo = pdf/imagen
 });
 
 const entradaSchema = z.object({
@@ -84,15 +85,22 @@ export const extraerCotizacion = createServerFn({ method: "POST" })
       throw new Error("Los documentos superan el límite de 4 MB. Sube menos archivos.");
     }
 
-    const contenido = data.documentos.map((d) =>
-      d.tipo === "pdf"
-        ? {
-            type: "document",
-            title: d.nombre,
-            source: { type: "base64", media_type: "application/pdf", data: d.contenido },
-          }
-        : { type: "text", text: `--- Documento: ${d.nombre} ---\n${d.contenido}` },
-    );
+    const contenido: unknown[] = data.documentos.map((d) => {
+      if (d.tipo === "pdf") {
+        return {
+          type: "document",
+          title: d.nombre,
+          source: { type: "base64", media_type: "application/pdf", data: d.contenido },
+        };
+      }
+      if (d.tipo === "imagen") {
+        return {
+          type: "image",
+          source: { type: "base64", media_type: d.mime ?? "image/png", data: d.contenido },
+        };
+      }
+      return { type: "text", text: `--- Documento: ${d.nombre} ---\n${d.contenido}` };
+    });
     contenido.push({
       type: "text",
       text: "Extrae la información de cotización de los documentos anteriores y responde solo con el JSON indicado.",
@@ -131,3 +139,5 @@ export const extraerCotizacion = createServerFn({ method: "POST" })
     }
     return parsed.data;
   });
+
+export type Documento = z.infer<typeof documentoSchema>;

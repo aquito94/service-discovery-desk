@@ -13,7 +13,7 @@ import {
   PRECIO_HORA,
   money,
 } from "@/lib/cotizador/config";
-import { extraerCotizacion, type Cotizacion } from "@/lib/cotizador/cotizacion.functions";
+import { extraerCotizacion, type Cotizacion, type Documento } from "@/lib/cotizador/cotizacion.functions";
 import { generarDocx, type CotizacionEditable } from "@/lib/cotizador/docx";
 
 export const Route = createFileRoute("/interno/cotizador")({
@@ -26,20 +26,31 @@ export const Route = createFileRoute("/interno/cotizador")({
   component: CotizadorInterno,
 });
 
-type Doc = { nombre: string; tipo: "texto" | "pdf"; contenido: string };
-
-async function leerArchivo(file: File): Promise<Doc> {
+async function leerArchivo(file: File): Promise<Documento> {
   const nombre = file.name;
   const ext = nombre.split(".").pop()?.toLowerCase() ?? "";
 
-  if (ext === "pdf") {
-    const base64 = await new Promise<string>((resolve, reject) => {
+  const base64 = () =>
+    new Promise<string>((resolve, reject) => {
       const r = new FileReader();
       r.onload = () => resolve(String(r.result).split(",")[1] ?? "");
       r.onerror = () => reject(r.error);
       r.readAsDataURL(file);
     });
-    return { nombre, tipo: "pdf", contenido: base64 };
+
+  if (ext === "pdf") {
+    return { nombre, tipo: "pdf", contenido: await base64() };
+  }
+  const imagenes: Record<string, "image/png" | "image/jpeg" | "image/webp" | "image/gif"> = {
+    png: "image/png",
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    webp: "image/webp",
+    gif: "image/gif",
+  };
+  if (ext in imagenes) {
+    if (file.size > 5 * 1024 * 1024) throw new Error(`${nombre} supera 5 MB.`);
+    return { nombre, tipo: "imagen", mime: imagenes[ext], contenido: await base64() };
   }
   if (ext === "docx") {
     const mammoth = await import("mammoth");
@@ -49,7 +60,7 @@ async function leerArchivo(file: File): Promise<Doc> {
   if (ext === "txt" || ext === "md" || ext === "csv") {
     return { nombre, tipo: "texto", contenido: await file.text() };
   }
-  throw new Error(`Formato no soportado: ${nombre}. Usa PDF, DOCX, TXT o MD.`);
+  throw new Error(`Formato no soportado: ${nombre}. Usa PDF, DOCX, TXT, MD o imagen.`);
 }
 
 const numeroNuevo = () => {
@@ -155,11 +166,11 @@ function CotizadorInterno() {
             <Input type="password" value={codigo} onChange={(e) => setCodigo(e.target.value)} className={inputCls} />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Documentos (PDF, DOCX, TXT, MD)</label>
+            <label className="text-xs font-medium text-muted-foreground">Documentos (PDF, DOCX, TXT, MD, imágenes)</label>
             <Input
               type="file"
               multiple
-              accept=".pdf,.docx,.txt,.md,.csv"
+              accept=".pdf,.docx,.txt,.md,.csv,.png,.jpg,.jpeg,.webp,.gif"
               onChange={(e) => setArchivos(Array.from(e.target.files ?? []))}
               className="h-auto py-1.5"
             />

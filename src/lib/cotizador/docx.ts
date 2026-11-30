@@ -202,7 +202,7 @@ export async function generarDocx(c: CotizacionEditable): Promise<Blob> {
             spacing: { before: 160 },
             children: [
               new TextRun({
-                text: "Valores expresados antes de impuestos. Precios sujetos a validación del alcance final.",
+                text: "Valores más IVA.",
                 font: MARCA.fuenteCuerpo,
                 size: 16,
                 italics: true,
