@@ -30,3 +30,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local agent skills (installed via skills CLI, not project code)
+.claude/
+skills-lock.json
